@@ -1,0 +1,36 @@
+name: Publish AI product portfolio
+on:
+  push:
+    branches: [main]
+    paths: ["portfolio-*.bin"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore verified portfolio files
+        shell: bash
+        run: |
+          cat portfolio-*.bin > /tmp/portfolio.zip
+          echo "6e85312a24d5d759cb111c89cd4b0330c8dd9955fef9fe1f722c44e91fa3553b  /tmp/portfolio.zip" | sha256sum --check
+          mkdir -p _site
+          unzip -q /tmp/portfolio.zip -d _site
+          test -f _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy portfolio
+        id: deployment
+        uses: actions/deploy-pages@v5
