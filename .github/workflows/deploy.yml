@@ -1,8 +1,7 @@
 name: Publish AI product portfolio
 on:
-  push:
-    branches: [main]
-    paths: ["portfolio-*.bin"]
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +21,7 @@ jobs:
       - name: Restore verified portfolio files
         shell: bash
         run: |
-          cat portfolio-*.bin > /tmp/portfolio.zip
+          curl --fail --location --retry 3 https://github.com/NieDandi/ai-product-portfolio/releases/download/portfolio-20261216/portfolio.zip --output /tmp/portfolio.zip
           echo "6e85312a24d5d759cb111c89cd4b0330c8dd9955fef9fe1f722c44e91fa3553b  /tmp/portfolio.zip" | sha256sum --check
           mkdir -p _site
           unzip -q /tmp/portfolio.zip -d _site
